@@ -34,3 +34,14 @@ assert.equal(ctx.zahnProfitRows([{...sale,items:[]}]).skipped,1);
 const fields={qCost30:{value:'13.34'},qCost50:{value:'16.23'},qCost100:{value:'23.45'}};ctx.$=id=>fields[id];
 assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],13.335);fields.qCost30.value='15';assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],15);fields.qCost30.value='';assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],undefined);fields.qCost30.value='-1';assert.throws(()=>ctx.qReadCosts(catalog[0]));
 console.log('PASS: unit costs; discounted sales, immutable snapshots, size edits, returns, legacy/missing costs, mix, zero revenue, rounding, monthly grouping and cost editing. All inline scripts parse.');
+
+const legacy={id:'LEGACY',date:'2026-12-01',items:[item('Secret 01')],total:35};
+assert.equal(ctx.zahnProfitRows([legacy],true).rows[0].profit,1877);
+assert.equal(ctx.zahnProfitRows([legacy],false).rows[0].cost,null);
+assert.equal(ctx.zahnProfitRows([{...legacy,date:'2026-11-30'}],true).rows[0].cost,null);
+const legacyReturn={...legacy,id:'LEGACY-R',date:'2026-12-03',originalInvoiceId:legacy.id,invoicePurpose:'return'};
+assert.equal(ctx.zahnProfitSummary(ctx.zahnProfitRows([legacy,legacyReturn],true).rows).profit,0);
+assert.equal(ctx.zahnProfitRows([legacyReturn],true).rows[0].cost,null);
+assert.equal(ctx.zahnProfitRows([sale],true).rows[0].estimated,false);
+assert.equal(legacy.items[0].costSnapshot,undefined);
+console.log('PASS: historical estimates, date cutoff, opt-out, returns, missing original, snapshot priority, unchanged invoice data.');
