@@ -31,7 +31,7 @@ const discounted={...sale,items:[ctx.zahnStampCost(item('Secret 01',30,1,20)),ct
 r=ctx.zahnProfitRows([discounted]);assert.equal(r.rows.reduce((s,r)=>s+r.net,0),4999);
 assert.equal(ctx.zahnProfitGroups([...r.rows,...ctx.zahnProfitRows([{...sale,date:'2026-11-30'}]).rows],'month').length,2);
 assert.equal(ctx.zahnProfitRows([{...sale,items:[]}]).skipped,1);
-const fields={qCost30:{value:'13.34'},qCost50:{value:'16.23'},qCost100:{value:'23.45'}};ctx.$=id=>fields[id];
+const fields={qDefaultCost:{value:''},qCost30:{value:'13.34'},qCost50:{value:'16.23'},qCost100:{value:'23.45'}};ctx.$=id=>fields[id];
 assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],13.335);fields.qCost30.value='15';assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],15);fields.qCost30.value='';assert.equal(ctx.qReadCosts(catalog[0]).costs['30'],undefined);fields.qCost30.value='-1';assert.throws(()=>ctx.qReadCosts(catalog[0]));
 console.log('PASS: unit costs; discounted sales, immutable snapshots, size edits, returns, legacy/missing costs, mix, zero revenue, rounding, monthly grouping and cost editing. All inline scripts parse.');
 
@@ -45,3 +45,27 @@ assert.equal(ctx.zahnProfitRows([legacyReturn],true).rows[0].cost,null);
 assert.equal(ctx.zahnProfitRows([sale],true).rows[0].estimated,false);
 assert.equal(legacy.items[0].costSnapshot,undefined);
 console.log('PASS: historical estimates, date cutoff, opt-out, returns, missing original, snapshot priority, unchanged invoice data.');
+
+fields.profitPeriod={value:'month'};fields.profitDay={value:'2026-12-03'};fields.profitMonth={value:'2026-12'};fields.profitYear={value:'2026'};for(const n of ['Day','Month','Year'])fields['profit'+n+'Wrap']={hidden:false};
+fields.profitMode={value:'total'};fields.profitName={value:'Nonmatching item'};fields.profitMl={value:'100'};fields.profitEstimate={checked:true};
+ctx.today=()=> '2026-12-03';ctx.load=()=>[legacy];ctx.zahnSalesInvoices=()=>[legacy];
+assert.equal(ctx.zahnProfitSelection().rows.length,1,'Total ignores hidden item filters');
+fields.profitMode.value='item';assert.equal(ctx.zahnProfitSelection().rows.length,0);
+fields.profitName.value='Secret 01';fields.profitMl.value='';assert.equal(ctx.zahnProfitSelection().rows.length,1);
+fields.profitPeriod.value='year';assert.equal(ctx.zahnProfitRange().from,'2026-01-01');assert.equal(ctx.zahnProfitRange().to,'2026-12-31');
+fields.profitPeriod.value='month';fields.profitMonth.value='2024-02';assert.equal(ctx.zahnProfitRange().to,'2024-02-29');
+fields.profitPeriod.value='day';assert.equal(ctx.zahnProfitRange().from,ctx.zahnProfitRange().to);
+catalog.push({id:'brand',name:'Brand Bottle',kind:'item',cost_profile:{defaultCost:22,costs:{50:18}}});
+assert.equal(ctx.zahnCurrentUnitCost({itemId:'brand',name:'Brand Bottle',ml:75}),22);
+assert.equal(ctx.zahnCurrentUnitCost({itemId:'brand',name:'Brand Bottle',ml:50}),18);
+const missingBrand={id:'BRAND',date:'2026-12-02',total:40,items:[{name:'Brand Bottle',ml:75,qty:1,price:40,costSnapshot:{unitCost:null}}]};
+assert.equal(ctx.zahnProfitRows([missingBrand],true).rows[0].profit,1800);
+ctx.esc=s=>String(s);ctx.fmt=n=>'SAR '+Number(n).toFixed(2);
+assert(ctx.zahnProfitDetails(ctx.zahnProfitRows([legacy],true).rows).includes('2026-12-01'));
+console.log('PASS: total vs item filters, day/month/year and leap-year boundaries, brand default/size costs, missing-cost estimates and dated item details.');
+
+fields.profitDateRange={};fields.profitOutput={};fields.profitItemNames={};fields.profitMode.value='total';fields.profitPeriod.value='month';fields.profitMonth.value='2026-12';
+ctx.zahnProfitReport();assert(fields.profitOutput.innerHTML.includes('Total gross profit'));assert(fields.profitDateRange.textContent.includes('All items'));
+fields.profitMode.value='item';ctx.zahnProfitReport();assert(fields.profitOutput.innerHTML.includes('Item sales and profit'));
+fields.qCost30.value='';fields.qDefaultCost.value='22';assert.equal(ctx.qReadCosts({}).defaultCost,22);
+console.log('PASS: report renders both modes and default cost saves.');
