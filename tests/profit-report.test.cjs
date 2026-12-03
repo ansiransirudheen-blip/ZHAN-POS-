@@ -64,8 +64,15 @@ ctx.esc=s=>String(s);ctx.fmt=n=>'SAR '+Number(n).toFixed(2);
 assert(ctx.zahnProfitDetails(ctx.zahnProfitRows([legacy],true).rows).includes('2026-12-01'));
 console.log('PASS: total vs item filters, day/month/year and leap-year boundaries, brand default/size costs, missing-cost estimates and dated item details.');
 
-fields.profitDateRange={};fields.profitOutput={};fields.profitItemNames={};fields.profitMode.value='total';fields.profitPeriod.value='month';fields.profitMonth.value='2026-12';
+fields.profitDateRange={};fields.profitOutput={querySelectorAll:()=>[]};fields.profitItemNames={};fields.profitMode.value='total';fields.profitPeriod.value='month';fields.profitMonth.value='2026-12';
 ctx.zahnProfitReport();assert(fields.profitOutput.innerHTML.includes('Total gross profit'));assert(fields.profitDateRange.textContent.includes('All items'));
 fields.profitMode.value='item';ctx.zahnProfitReport();assert(fields.profitOutput.innerHTML.includes('Item sales and profit'));
 fields.qCost30.value='';fields.qDefaultCost.value='22';assert.equal(ctx.qReadCosts({}).defaultCost,22);
 console.log('PASS: report renders both modes and default cost saves.');
+
+assert.equal(ctx.zahnMissingCosts([]),'');
+const missingRows=[{name:'Unknown',itemId:'x',ml:75,cost:null},{name:'Unknown',itemId:'x',ml:75,cost:null}];
+assert.equal((ctx.zahnMissingCosts(missingRows).match(/data-missing-cost=/g)||[]).length,1);
+assert(ctx.zahnMissingCosts(missingRows).includes('Add / Update Cost'));
+assert(html.includes('Update Cost &amp; Profit'));assert(html.includes("qStatus(name+' saved and synced.');zahnProfitReport();"));
+console.log('PASS: missing cost rows deduplicate and expose update action; saving catalog refreshes profit.');
