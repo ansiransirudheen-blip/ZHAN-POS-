@@ -1,0 +1,7 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),h=fs.readFileSync(require('path').join(__dirname,'../docs/index.html'),'utf8');for(const [,s]of h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(s);
+let url,alerts=[],children=[];const host={appendChild:x=>children.push(x)},status={appendChild:x=>children.push(x)};
+const c={window:{open:u=>{url=u}},document:{getElementById:id=>id==='msg'?host:status,createElement:()=>({setAttribute(){}})},alert:s=>alerts.push(s),zahnInvoiceLabel:()=> 'INVOICE',zahnInvoiceNote:()=> 'Thank you',fmt:n=>'SAR '+Number(n).toFixed(2)};
+vm.createContext(c);vm.runInContext(h.slice(h.indexOf('function whatsapp(x)'),h.indexOf('async function whatsappPdfLink')),c);
+const inv={id:'TEST',date:'2026-12-04',phone:'0501234567',items:[{name:'Secret 01',ml:50,qty:2,price:39}],discount:5,total:73};c.whatsapp(inv);assert(url.startsWith('https://wa.me/966501234567?text='));assert(decodeURIComponent(url).includes('Total: SAR 73.00'));assert(!decodeURIComponent(url).includes('PDF'));
+c.whatsapp({...inv,phone:''});assert(url.startsWith('https://wa.me/?text='));c.whatsapp({...inv,phone:'00966501234567'});assert(url.includes('/966501234567?'));url=null;c.whatsapp({...inv,phone:'12'});assert.equal(url,null);assert.equal(alerts.length,1);
+assert(h.includes('WhatsApp PDF Link'));assert(h.includes('const busy=zahnShareStatus()'));console.log('PASS: immediate text without cloud/PDF, phone normalization, choose recipient, invalid number, fallback link, persistent save actions; all scripts parse.');
