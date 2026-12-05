@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('path').join(__dirname,'../docs/index.html'),
 for(const [,code] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(code);
 // Synthetic fixtures cover rounding and immutable billing costs.
 const seed=[{id:'secret-1',name:'Secret 01',profile:{costs:{30:13.335,50:16.225,100:23.45}}},{id:'secret-2',name:'Secret 02',profile:{costs:{30:15.375,50:19.625,100:30.25}}}];let catalog=seed.map(x=>({...x,kind:'item',cost_profile:x.profile}));
-const ctx={qRaw:()=>catalog,console};vm.createContext(ctx);
+const ctx={rptAllowed:()=>true,qRaw:()=>catalog,console};vm.createContext(ctx);
 let code=html.slice(html.indexOf('// Cost snapshots are'),html.indexOf('async function save(){'))+'\n'+html.slice(html.indexOf('function zahnMlAllocate('),html.indexOf('function zahnMlSelection('));
 code+="\nfunction money(n){return Math.round((Number(n)+Number.EPSILON)*100)/100} function zahnReturnRecord(x){return x.invoicePurpose==='return'}";
 vm.runInContext(code,ctx);
