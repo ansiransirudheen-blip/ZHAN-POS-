@@ -76,3 +76,27 @@ assert.equal((ctx.zahnMissingCosts(missingRows).match(/data-missing-cost=/g)||[]
 assert(ctx.zahnMissingCosts(missingRows).includes('Add / Update Cost'));
 assert(html.includes('Update Cost &amp; Profit'));assert(html.includes("qStatus(name+' saved and synced.');zahnProfitReport();"));
 console.log('PASS: missing cost rows deduplicate and expose update action; saving catalog refreshes profit.');
+
+// Variant overrides must resolve the same key the missing-cost editor saves.
+ctx.qAttarBottles=()=>({normal:{3:.33,6:.41,12:.5},fancy:{6:1.85,12:1.25}});
+const attar={itemId:'secret-51',name:'Secret 51 · Attar · Normal',productType:'attar',bottleType:'normal',ml:6,qty:1,price:10};
+const cat51={id:'secret-51',kind:'item',name:'Secret 51',cost_profile:{costs:{6:4.2,30:18.5}}};catalog.push(cat51);
+assert.equal(ctx.zahnCurrentUnitCost(attar),null);
+const oldAttar=ctx.zahnStampCost(attar),oldJSON=JSON.stringify(oldAttar);
+let bill51={id:'variant-test',date:'2026-12-07',items:[oldAttar],total:10,discount:0};
+const missing51=ctx.zahnProfitRows([bill51],true).rows[0];
+assert.equal(missing51.productType,'attar');assert.equal(missing51.bottleType,'normal');assert.equal(missing51.cost,null);
+cat51.cost_profile=ctx.zahnUpdatedCostProfile(cat51,missing51,4.2);
+assert.equal(ctx.zahnCurrentUnitCost(attar),4.2);
+assert.equal(ctx.zahnCurrentUnitCost({...attar,bottleType:'fancy'}),null);
+assert.equal(ctx.zahnCurrentUnitCost({...attar,ml:12}),null);
+assert.equal(ctx.zahnCurrentUnitCost({itemId:'secret-51',name:'Secret 51',ml:30}),18.5);
+assert.equal(ctx.zahnProfitRows([bill51],true).rows[0].profit,580);
+assert.equal(ctx.zahnProfitRows([bill51],false).rows[0].cost,null);
+assert.equal(JSON.stringify(oldAttar),oldJSON);
+const recorded=ctx.zahnStampCost(attar);cat51.cost_profile=ctx.zahnUpdatedCostProfile(cat51,missing51,5);
+assert.equal(ctx.zahnSnapshotCost(recorded),4.2);
+const musk={id:'musk-test',kind:'item',name:'Musk test',cost_profile:{bottleVariants:{normal:{6:2},fancy:{6:4}}}};catalog.push(musk);
+const muskRow={itemId:musk.id,bottleType:'normal',ml:6};musk.cost_profile=ctx.zahnUpdatedCostProfile(musk,muskRow,3);
+assert.equal(ctx.zahnCurrentUnitCost(muskRow),3);assert.equal(ctx.zahnCurrentUnitCost({...muskRow,bottleType:'fancy'}),4);
+console.log('PASS: Attar missing-cost correction, variant isolation, Musk overrides and immutable snapshots.');
