@@ -100,3 +100,9 @@ const musk={id:'musk-test',kind:'item',name:'Musk test',cost_profile:{bottleVari
 const muskRow={itemId:musk.id,bottleType:'normal',ml:6};musk.cost_profile=ctx.zahnUpdatedCostProfile(musk,muskRow,3);
 assert.equal(ctx.zahnCurrentUnitCost(muskRow),3);assert.equal(ctx.zahnCurrentUnitCost({...muskRow,bottleType:'fancy'}),4);
 console.log('PASS: Attar missing-cost correction, variant isolation, Musk overrides and immutable snapshots.');
+
+const mixedRows=ctx.zahnMlRows([{id:'mixed',date:'2026-12-11',total:90,items:[{name:'Secret 01',ml:30,qty:1,price:40},{name:'ZWS 01',ml:1,unit:'pcs',qty:1,price:60}]}]).rows;
+assert.equal(mixedRows[0].business,'perfumes');assert.equal(mixedRows[0].net,3600);assert.equal(mixedRows[1].business,'watches');assert.equal(mixedRows[1].net,5400);
+const reverse=ctx.zahnMlRows([{id:'reverse',date:'2026-12-11',total:-90,reportSign:-1,items:[{name:'Secret 01',ml:30,qty:1,price:40},{name:'ZWS 01',ml:1,unit:'pcs',qty:1,price:60}]}]).rows;
+assert.equal(reverse[0].net,-3600);assert.equal(reverse[1].net,-5400);
+console.log('PASS: mixed invoice and return category totals conserve discount allocation.');
