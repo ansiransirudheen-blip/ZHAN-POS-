@@ -8,12 +8,13 @@ assert(!watch.includes('rptAllowed'));
 const elements={wPanel:{open:false},wSave:{},wStatus:{},wForm:{reset(){}},wName:{}};
 let locked=false,view=null,calls=0,history=0;
 const pending={owner:'owner',params:{p_request_id:'synthetic'}};
-const c={document:{documentElement:{classList:{contains:()=>locked}}},$:id=>elements[id],show:id=>view=id,navigator:{onLine:true},qOwner:'owner',qRefresh:async()=>{},localStorage:{getItem:()=>JSON.stringify(pending),removeItem(){}},invoiceCloud:{auth:{getUser:async()=>({data:{user:{id:'owner'}}})},rpc:async()=>{calls++;return {}}}};
+const c={wChangeBusy:false,wChangePending:()=>null,wChangeRetryState:()=>{},document:{documentElement:{classList:{contains:()=>locked}}},$:id=>elements[id],show:id=>view=id,navigator:{onLine:true},qOwner:'owner',qRefresh:async()=>{},localStorage:{getItem:()=>JSON.stringify(pending),removeItem(){}},invoiceCloud:{auth:{getUser:async()=>({data:{user:{id:'owner'}}})},rpc:async()=>{calls++;return {}}}};
 vm.createContext(c);vm.runInContext(watch,c);c.wRender=()=>{};c.wHistory=async()=>history++;
 (async()=>{
  c.wEnter();assert.equal(view,'watchScreen');c.wOpenPanel();assert(elements.wPanel.open);
- await c.wPurchase();assert.equal(calls,1);assert.equal(history,1);assert.equal(elements.wStatus.textContent,'Purchase saved. Stock updated.');
+ await c.wPurchase();assert.equal(calls,1);assert.equal(history,2);assert.equal(elements.wStatus.textContent,'Purchase saved. Stock updated.');
  locked=true;view=null;c.wEnter();assert.equal(view,null);await c.wPurchase();assert.equal(calls,1);
  assert(html.includes("id==='profitScreen'&&!rptAllowed()"));
  console.log('PASS: watch access and purchase independent of Profit PIN; app lock and Profit gate preserved.');
 })().catch(e=>{console.error(e);process.exit(1)});
+
