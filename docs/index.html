@@ -36,7 +36,7 @@
 #qCards .q-watch-stock{background:#d9f0c9;color:#224b1d}
 #qCards .q-watch-sold{background:#fde0df;color:#9b2520}
 #qCards .q-watch-cost{background:#dceafb;color:#17416c}
-</style></head><body><header><div class="brand-header"><img src="zahn-logo.webp" alt="Original ZAHN logo" class="brand-logo"><div><h1>ZAHN</h1><small>LUXURY PERFUMES · ESSENCE OF YOU</small></div></div><span class="pill">INVOICE <small style="display:block;font-size:10px">Update 18 Dec · Stock Sold Cost</small></span></header><main><nav><button class="active" onclick="show('new',this)">New Invoice</button><button onclick="show('saved',this)">Saved Invoices</button><button id="salesNav" onclick="show('reports',this)">Sales Reports</button><button id="rptNav" aria-label="Unlock profit reports" onclick="rptEnter(this)" style="min-width:56px;font-size:24px">🔒</button><button onclick="show('close',this)">Day Close</button><button onclick="show('cloud',this)">Cloud Backup</button><button id="zahnPinLockNow" hidden onclick="zahnPinLock()">Lock Now</button></nav>
+</style></head><body><header><div class="brand-header"><img src="zahn-logo.webp" alt="Original ZAHN logo" class="brand-logo"><div><h1>ZAHN</h1><small>LUXURY PERFUMES · ESSENCE OF YOU</small></div></div><span class="pill">INVOICE <small style="display:block;font-size:10px">Update · Faster Billing</small></span></header><main><nav><button class="active" onclick="show('new',this)">New Invoice</button><button onclick="show('saved',this)">Saved Invoices</button><button id="salesNav" onclick="show('reports',this)">Sales Reports</button><button id="rptNav" aria-label="Unlock profit reports" onclick="rptEnter(this)" style="min-width:56px;font-size:24px">🔒</button><button onclick="show('close',this)">Day Close</button><button onclick="show('cloud',this)">Cloud Backup</button><button id="zahnPinLockNow" hidden onclick="zahnPinLock()">Lock Now</button></nav>
 <section id="new"><div class="q-toolbar"><h2>Quick Billing</h2><button onclick="qOpen('item')">+ Add Item</button><button onclick="qOpen('category')">+ Add Category</button><button onclick="qRefresh()">Refresh Catalog</button><button onclick="wEnter()">Watch Purchase &amp; Stock</button><button onclick="oEnter()">Other Brands Purchase &amp; Stock</button><button onclick="qOpen('item');document.getElementById('qManageList').scrollIntoView({block:'start'})">Manage / Remove</button></div><div class="q-layout"><div class="panel q-catalog"><div id="qCategories" class="action-row"></div><button id="oPurchaseButton" type="button" class="primary" hidden onclick="oEnter()">+ Add Other Brands Purchase / Stock</button><button class="primary" type="button" onclick="qMixOpen()">+ Custom Mix</button><label for="qSearch">Search items</label><input id="qSearch" placeholder="Search Secret number or item name" oninput="qRender()"><div id="qCards"></div><div class="q-picker"><h3 id="qChosen">Choose an item</h3><p id="qWatchCost" class="status-note" hidden></p><button id="qEditSelectedCost" type="button" hidden onclick="qOpen('item',qSelected)">Edit Selected Item / Cost</button><div id="qProductWrap" hidden><label for="qProductType">Product type</label><select id="qProductType" onchange="qSetProductType()"><option value="spray">Spray</option><option value="attar">Attar</option></select></div><div id="qSizes" class="action-row"></div><div id="qBottleWrap" hidden><label for="qBottle">Bottle type</label><select id="qBottle"></select></div><div id="qManualWrap"><label for="qMl">ML — enter size until preset sizes are configured</label></div><input id="qMl" type="number" min="0.01" step="any" aria-label="Selected ML"><div class="q-entry"><div><label for="qQty">Quantity</label><div class="q-qty"><button onclick="qQty(-1)" aria-label="Decrease quantity">−</button><input id="qQty" type="number" min="1" step="1" value="1"><button onclick="qQty(1)" aria-label="Increase quantity">+</button></div></div><div><label for="qPrice">Price (SAR)</label><input id="qPrice" type="number" min="0" step="0.01"></div></div><button class="primary q-wide" onclick="qAdd()">+ Add to Bill</button><p id="qStatus" role="status"></p></div></div><div class="panel q-bill"><h2>Current Bill</h2><label for="date">Date</label><input id="date" type="date"><datalist id="names"></datalist><div id="items"></div><label for="customer">Customer Name</label><input id="customer" placeholder="Optional"><label for="phone">Mobile Number</label><input id="phone" type="tel" placeholder="9665XXXXXXXX"><label for="discount">Discount (SAR)</label><input id="discount" type="number" min="0" step="0.01" oninput="total()"><p>Subtotal <strong id="subtotal">SAR 0.00</strong></p><p class="muted">Discount <span id="discountShown">SAR 0.00</span></p><div class="q-final">Final Total <strong id="total">SAR 0.00</strong></div><label for="payment">Payment</label><select id="payment" onchange="qPaymentButtons()"><option>Cash</option><option>Mada</option><option>Bank Transfer</option></select><div class="action-row" id="qPayments"><button class="active" onclick="qPay('Cash')">Cash</button><button onclick="qPay('Mada')">Mada</button><button onclick="qPay('Bank Transfer')">Bank Transfer</button></div><button id="qSaveBill" class="primary q-wide" onclick="save()">Save Bill</button><p id="msg" role="status"></p></div></div></section><section id="saved" class="hidden"><div class="panel"><h2>Saved Invoices</h2><p id="zahnAdjustmentNotice" role="status" hidden></p><button id="zahnAdjustmentRetry" hidden onclick="zahnRetryAdjustment()">Retry Pending Change</button><div class="action-row"><button id="savedPerfumes" type="button" class="primary" onclick="zahnSavedSelect('perfumes')">Perfume Invoices</button><button id="savedWatches" type="button" onclick="zahnSavedSelect('watches')">Watch Invoices</button></div><p id="savedCategoryNote" class="muted"></p><div id="savedList"></div><details ontoggle="if(this.open)zahnShowTestArchive()"><summary>Test Bills Archive — excluded from sales</summary><div id="zahnTestArchive"></div></details></div></section>
 <section id="reports" class="hidden">
 <div class="panel"><h2>Sales Reports</h2><div class="action-row"><button onclick="reportPreset('today')">Today</button><button onclick="reportPreset('month')">This Month</button><button onclick="reportYear()">This Year</button><button onclick="reportPreset('all')">All Time</button></div><div class="grid"><div><label>From Date</label><input id="from" type="date"></div><div><label>To Date</label><input id="to" type="date"></div></div><div class="action-row"><button class="primary" onclick="report()">View Sales</button><button onclick="exportSalesCsv()">Export Sales CSV</button></div><div id="reportOutput"></div><div class="panel"><h3>Perfume &amp; ML Sales Report</h3><label for="mlReportName">Perfume name</label><input id="mlReportName" list="mlReportNames" placeholder="All perfumes, or type Secret 01" oninput="zahnMlReport()"><datalist id="mlReportNames"></datalist><p class="muted">Uses the From / To dates above. Choose Today, This Month or any date range. Test bills are excluded.</p><div class="grid"><div><label for="mlReportSize">ML size</label><select id="mlReportSize" onchange="zahnMlReport()"><option value="">All ML sizes</option></select></div><div><label for="mlReportPeriod">Group report by</label><select id="mlReportPeriod" onchange="zahnMlReport()"><option value="size">Perfume + ML totals</option><option value="day">Daily</option><option value="month">Monthly</option></select></div></div><div class="action-row"><button class="primary" onclick="zahnMlReport()">View ML Report</button><button onclick="zahnExportMlCsv()">Export ML CSV</button></div><p class="muted">Net bottles = sold minus returns/reversals. Net ML = size × net bottles. Returns use their recorded date; corrections reverse the original date. Invoice discounts are shared between items in proportion to their price, rounded to SAR 0.01. The invoice report above always shows all sizes.</p><div id="mlReportOutput" aria-live="polite"></div></div></div></section>
@@ -325,7 +325,7 @@ async function save(){
   if(!invoices.some(x=>x.id===inv.id))invoices.push(inv);
   store(invoices);
   localStorage.removeItem(zahnPendingInvoiceKey);
-  last=inv;if(inv.items.some(wIs))wRefresh().catch(()=>qStatus('Refresh Catalog to update watch stock.'));zahnScheduleSync();rows=[];$('discount').value='';$('customer').value='';$('phone').value='';addItem();
+  last=inv;if(inv.items.some(wIs)){wApplySavedInvoice(inv);}if(inv.items.some(wIs))wRefresh(false).catch(()=>qStatus('Refresh Catalog to update watch stock.'));zahnScheduleSync();rows=[];$('discount').value='';$('customer').value='';$('phone').value='';addItem();
   $('msg').innerHTML='Invoice saved: '+esc(inv.id)+(inv.id.startsWith('ZHN-OFF-')?' (offline provisional number)':'')+' <button onclick="printInvoice(last)">Print / Save PDF</button> <button class="primary" onclick="whatsapp(last)">WhatsApp Text</button> <button onclick="whatsappPdfLink(last)">WhatsApp PDF Link</button> <button onclick="sharePdf(last)">Share PDF to WhatsApp</button>';
  }catch(e){$('msg').textContent='Invoice not confirmed: '+(e.message||e)+'. Retry Save to recover the same invoice before creating a new bill. Do not clear browser storage.'}
  finally{zahnSaving=false;if($('qSaveBill')){$('qSaveBill').disabled=false;$('qSaveBill').textContent='Save Bill'}}
@@ -1041,18 +1041,29 @@ function qSecretNumber(x){const m=String(x.name).trim().match(/^secret\s*0*(\d+)
 var wArchiveOwner=null,wArchive=null,wArchiveBusy=false,wArchiveAgain=false;
 function wReadArchive(){if(!qOwner)return null;if(wArchiveOwner!==qOwner){wArchiveOwner=qOwner;try{wArchive=JSON.parse(localStorage.getItem('zahn_stock_archive_'+qOwner)||'null')}catch{wArchive=null}}return wArchive}
 function wSoldTotals(invoices,catalog){
- const totals={},seen=new Set(),names=new Map();
+ const totals={},seen=new Set(),names=new Map(),watchIds=new Set(catalog.filter(x=>x.category_id==='watches').map(x=>x.id));
  for(const x of catalog.filter(x=>x.kind==='item'&&x.category_id==='watches')){const key=String(x.name).trim().toLowerCase();names.set(key,names.has(key)?null:x.id)}
  for(const inv of invoices){if(!inv||seen.has(inv.id)||zahnIsTestInvoice(inv))continue;seen.add(inv.id);
   for(const x of inv.items||[]){const cat=x.categoryId||x.category_id;let id=x.itemId||x.item_id;
    if(cat&&cat!=='watches')continue;
    if(!id){if(cat!=='watches'&&x.unit!=='pcs')continue;id=names.get(String(x.name||'').trim().toLowerCase())}
-   if(!id||!catalog.some(c=>c.id===id&&c.category_id==='watches'))continue;
+   if(!id||!watchIds.has(id))continue;
    const qty=Number(x.qty);if(!Number.isInteger(qty)||qty<=0)continue;
    totals[id]=(totals[id]||0)+(zahnReturnRecord(inv)?-qty:qty);
   }
  }return totals;
 }
+
+var wArchiveSaveTimer=null;
+function wApplySavedInvoice(inv){
+ const archive=wReadArchive();if(!archive)return;
+ if(!archive.invoices.some(x=>x.id===inv.id)){archive.invoices.push(inv);const delta=wSoldTotals([inv],qRaw());for(const [id,qty] of Object.entries(delta))archive.sold[id]=(Number(archive.sold[id])||0)+qty;}
+ archive.capturedAt=new Date().toISOString();
+ if(wArchiveSaveTimer)clearTimeout(wArchiveSaveTimer);
+ const owner=qOwner;
+ wArchiveSaveTimer=setTimeout(()=>{if(qOwner!==owner)return;const current=wReadArchive();if(!current)return;current.stocks=wStocks;try{localStorage.setItem('zahn_stock_archive_'+owner,JSON.stringify(current))}catch{qStatus('Device archive could not be saved; download a JSON backup.')}},3000);
+}
+
 function wSold(id){const a=wReadArchive();return a?.sold?.[id]??(a?'0':'…')}
 async function wReadAll(table,owner,columns,order){const rows=[];for(let offset=0;;offset+=500){const {data,error}=await invoiceCloud.from(table).select(columns).eq('owner_id',owner).order(order).range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)return rows}}
 async function wRefreshArchive(){
@@ -1090,7 +1101,7 @@ function qRender(){
  const query=$('qSearch').value.trim().toLowerCase();const all=qAll().filter(x=>x.kind==='item'&&x.category_id===qCategory&&x.name.toLowerCase().includes(query));
  $('qCards').innerHTML=all.map(x=>'<button class="q-card '+(qSelected===x.id?'active':'')+'" aria-label="'+esc(x.name)+'" data-item="'+esc(x.id)+'">'+qCardVisual(x)+(qWatchNumber(x)?'':'<strong>'+esc(qSecretNumber(x)?'Secret':x.name)+'</strong>')+'</button>').join('')||'<p>No items yet. Choose Add Item to create one.</p>';
  $('qCards').querySelectorAll('button').forEach(b=>b.onclick=()=>qSelect(b.dataset.item));
- qRenderManager();
+ if($('qDialog').open)qRenderManager();
 }
 function qAttarBottles(){return {normal:{3:0.33,6:0.41,12:0.50},fancy:{6:1.85,12:1.25}}}
 function qHasAttar(x){return !!x&&/^secret-([1-9]|[1-6][0-9]|70)$/.test(x.id)}
@@ -1110,7 +1121,7 @@ function qSetProductType(){
  $('qSizes').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('qMl').value=b.dataset.ml;$('qSizes').querySelectorAll('button').forEach(c=>c.classList.toggle('active',c===b));qBottleOptions()});
  qBottleOptions();
 }
-function qSelect(id){qSelected=id;$('qEditSelectedCost').hidden=!id;const x=qItem(id);$('qChosen').textContent=x?x.name:'Choose an item';$('qQty').value=1;$('qProductWrap').hidden=!qHasAttar(x);$('qProductType').value='spray';qSetProductType();qRender();}
+function qSelect(id){qSelected=id;$('qEditSelectedCost').hidden=!id;const x=qItem(id);$('qChosen').textContent=x?x.name:'Choose an item';$('qQty').value=1;$('qProductWrap').hidden=!qHasAttar(x);$('qProductType').value='spray';qSetProductType();wSelectedCost();$('qCards').querySelectorAll('[data-item]').forEach(b=>b.classList.toggle('active',b.dataset.item===id));}
 function qAdd(){const x=qItem(qSelected),ml=Number($('qMl').value),qty=Number($('qQty').value),price=Number($('qPrice').value);if(!x)return qStatus('Choose an item first.');if(!(ml>0)||!Number.isFinite(ml))return qStatus('Enter ML for this item.');if(!Number.isInteger(qty)||qty<1)return qStatus('Quantity must be a whole number above zero.');if($('qPrice').value.trim()===''||!Number.isFinite(price)||price<0)return qStatus('Enter the selling price.');
  if(wIs(x)){try{wCheckCart([...rows,{itemId:x.id,unit:'pcs',qty}])}catch(e){return qStatus(e.message)}}
  const attar=qIsAttar(),variants=qBottleChoices(x),bottleType=variants?$('qBottle').value:null;
@@ -1257,12 +1268,12 @@ function wStock(id){return wOwner===qOwner?wStocks.find(x=>x.item_id===id):null}
 function wAllowed(){return !document.documentElement.classList.contains('zahn-pin-locked')}
 function wEnter(){wCategory='watches';if(wAllowed())show('watchScreen',null)}
 function wOpenPanel(){if(!wAllowed())return;$('wPanelTitle').textContent=wCategory==='watches'?'Watch Purchase & Stock':'Other Brands Purchase & Stock';$('wForm').reset();$('wName').readOnly=false;$('wPanel').open=true;wRender();wChangeRetryState();wHistory()}
-async function wRefresh(){
+async function wRefresh(refreshArchive=true){
  if(!invoiceCloud||!navigator.onLine)return;
  const owner=qOwner;if(!owner)return;
  if(wOwner!==owner){wStocks=[];wOwner=owner}
  const out=[];for(let n=0;;n+=500){const {data,error}=await invoiceCloud.from('zahn_watch_stock').select('*').eq('owner_id',owner).order('item_id').range(n,n+499);if(error){qStatus('Item stock unavailable. Refresh before selling.');return}out.push(...data);if(data.length<500)break}
- if(qOwner!==owner)return;wStocks=out;qRender();if(wAllowed())wRender();wRefreshArchive();
+ if(qOwner!==owner)return;wStocks=out;qRender();if(wAllowed())wRender();if(refreshArchive)wRefreshArchive();
 }
 function wChoose(){const x=qItem($('wItem').value);$('wName').value=x?.name||'';$('wName').readOnly=!!x;$('wCost').value='';$('wSelling').value=x?.price??'';}
 function wRender(){
